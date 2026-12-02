@@ -32,7 +32,6 @@ Provider selection: Allows users to select an AI execution option.
 Response library: Save useful questions and answers for later access during the app session.
 
 
-
 ## Language and technologies
 
 - **Language:** Kotlin

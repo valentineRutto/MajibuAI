@@ -94,6 +94,8 @@ dependencies {
         // prerelease Material 3 dependency, which is incompatible with this BOM.
         exclude(group = "org.jetbrains.compose.material3", module = "material3")
     }
+    implementation(libs.streammarkdowncompose)
+
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
