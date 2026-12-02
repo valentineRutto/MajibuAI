@@ -84,6 +84,8 @@ import com.valentinerutto.majibuai.ui.theme.TextSecondary
 import com.valentinerutto.orbmotion.orbs.AnimatedThinkingOrb
 import com.valentinerutto.orbmotion.orbs.OrbSize
 import com.valentinerutto.orbmotion.orbs.OrbState
+import com.valentinerutto.streammarkdowncompose.StreamingMarkdown
+import com.valentinerutto.streammarkdowncompose.markdownStyle
 import org.koin.androidx.compose.koinViewModel
 
 @Composable
@@ -494,13 +496,25 @@ private fun AssistantMessage(
                 )
 
                 Spacer(Modifier.width(8.dp))
-                Text(
+//                Text(
+//                    text = answer,
+//                    color = TextPrimary,
+//                    style = MaterialTheme.typography.bodyMedium,
+//                    lineHeight = 21.sp,
+//                )
+                StreamingMarkdown(
                     text = answer,
-                    color = TextPrimary,
-                    style = MaterialTheme.typography.bodyMedium,
-                    lineHeight = 21.sp,
+                    modifier = Modifier.weight(1f),
+                    style = markdownStyle().copy(
+                        body = markdownStyle().body.copy(
+                            color = TextPrimary,
+                            fontSize = 14.sp,
+                            lineHeight = 21.sp,
+                        ),
+                    ),
                 )
                 Spacer(Modifier.width(8.dp))
+
             }
             if (showSaveAction) {
                 Spacer(Modifier.height(12.dp))
