@@ -331,25 +331,12 @@ fun AskScreen(
             }
         }
 
-        if (uiState.isLoading) {
-            TextButton(
-                onClick = viewModel::stopGenerating,
-                modifier = Modifier.align(Alignment.CenterHorizontally)
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Stop,
-                    contentDescription = null
-                )
-                Spacer(Modifier.width(8.dp))
-                Text("Stop generating")
-            }
-        }
-
         MessageComposer(
             value = uiState.question,
-            enabled = !uiState.isLoading,
+            isLoading = uiState.isLoading,
             onValueChange = viewModel::onQuestionChange,
             onSend = viewModel::ask,
+            onStop = viewModel::stopGenerating,
         )
     }
 }
@@ -620,11 +607,12 @@ fun AnsweredByProvider(
 @Composable
 private fun MessageComposer(
     value: String,
-    enabled: Boolean,
+    isLoading: Boolean,
     onValueChange: (String) -> Unit,
     onSend: () -> Unit,
+    onStop: () -> Unit,
 ) {
-    val canSend = enabled && value.isNotBlank()
+    val canSend = !isLoading && value.isNotBlank()
 
     Row(
         modifier = Modifier
@@ -652,21 +640,21 @@ private fun MessageComposer(
                     modifier = Modifier.fillMaxWidth(),
                     textStyle = MaterialTheme.typography.bodyMedium.copy(color = TextPrimary),
                     singleLine = true,
-                    enabled = enabled,
+                    enabled = !isLoading,
                 )
             }
             IconButton(
-                onClick = onSend,
+                onClick = if (isLoading) onStop else onSend,
                 modifier = Modifier
                     .size(40.dp)
                     .clip(CircleShape)
-                    .background(if (canSend) MintPrimary else BorderLight),
-                enabled = canSend,
+                    .background(if (isLoading || canSend) MintPrimary else BorderLight),
+                enabled = isLoading || canSend,
             ) {
                 Icon(
-                    Icons.Filled.Send,
-                    contentDescription = "Send question",
-                    tint = if (canSend) Color.White else TextMuted,
+                    imageVector = if (isLoading) Icons.Filled.Stop else Icons.Filled.Send,
+                    contentDescription = if (isLoading) "Stop generating" else "Send question",
+                    tint = if (isLoading || canSend) Color.White else TextMuted,
                 )
             }
         }
