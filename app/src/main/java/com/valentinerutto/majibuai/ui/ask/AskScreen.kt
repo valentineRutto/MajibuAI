@@ -483,12 +483,7 @@ private fun AssistantMessage(
                 )
 
                 Spacer(Modifier.width(8.dp))
-//                Text(
-//                    text = answer,
-//                    color = TextPrimary,
-//                    style = MaterialTheme.typography.bodyMedium,
-//                    lineHeight = 21.sp,
-//                )
+
                 StreamingMarkdown(
                     text = answer,
                     modifier = Modifier.weight(1f),
@@ -500,6 +495,7 @@ private fun AssistantMessage(
                         ),
                     ),
                 )
+
                 Spacer(Modifier.width(8.dp))
 
             }
