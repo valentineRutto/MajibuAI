@@ -8,12 +8,14 @@ import com.valentinerutto.majibuai.data.ai.ondevice.LiteRTLmEngine
 import com.valentinerutto.majibuai.data.ai.ondevice.OnDeviceModelManager
 import com.valentinerutto.majibuai.data.ai.openrouter.OpenRouterApi
 import com.valentinerutto.majibuai.data.ai.openrouter.OpenRouterEngine
+import com.valentinerutto.majibuai.data.local.MajibuaiDatabase
 import com.valentinerutto.majibuai.network.RetrofitClient
 import com.valentinerutto.majibuai.ui.MajibuViewModel
 import com.valentinerutto.majibuai.util.NetworkMonitor
 import kotlinx.serialization.json.Json
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.dsl.viewModel
+import org.koin.core.scope.Scope
 import org.koin.core.scope.get
 import org.koin.dsl.module
 import retrofit2.Retrofit
@@ -57,5 +59,8 @@ val appModule = module {
         )
     }
 
+    fun Scope.database() = get<MajibuaiDatabase>()
+
+    single { MajibuaiDatabase.getDatabase(context = androidContext()) }
 }
 

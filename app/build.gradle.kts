@@ -3,7 +3,6 @@ import java.util.Properties
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
-    alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.google.services)
 }
 val properties = Properties().apply {
@@ -95,6 +94,9 @@ dependencies {
         exclude(group = "org.jetbrains.compose.material3", module = "material3")
     }
     implementation(libs.streammarkdowncompose)
+    implementation(libs.room.runtime)
+    implementation(libs.room.ktx)
+    annotationProcessor(libs.room.compiler)
 
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
