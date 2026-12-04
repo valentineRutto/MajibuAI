@@ -37,12 +37,12 @@ val appModule = module {
     }
     single { NetworkMonitor(androidContext()) }
     single { AiRepository(get(),get(),get(),get()) }
-single{ MyLIbraryRepository(get()) }
+    single{ MyLIbraryRepository(get()) }
 
     single { get<MajibuaiDatabase>().savedAnswerDao() }
 
 
-    viewModel { MajibuViewModel(get(), get()) }
+    viewModel { MajibuViewModel(get(), get(),get()) }
 
     single {
         RetrofitClient.provideOPenRouterAIOkHttpClient()

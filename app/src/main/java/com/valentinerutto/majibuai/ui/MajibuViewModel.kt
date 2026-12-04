@@ -11,6 +11,7 @@ import com.valentinerutto.majibuai.data.ai.models.ChatMessage
 import com.valentinerutto.majibuai.data.ai.models.ChatRole
 import com.valentinerutto.majibuai.data.ai.models.OnDeviceAvailability
 import com.valentinerutto.majibuai.data.ai.models.toAiError
+import com.valentinerutto.majibuai.data.local.MyLIbraryRepository
 import com.valentinerutto.majibuai.util.NetworkMonitor
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -42,7 +43,7 @@ data class SavedQuestion(
 )
 
 class MajibuViewModel(
-    private val repository: AiRepository,
+    private val repository: AiRepository,private val myLIbraryRepository: MyLIbraryRepository,
     networkMonitor: NetworkMonitor
 ) : ViewModel() {
 
@@ -101,9 +102,10 @@ class MajibuViewModel(
 
         if (question.isBlank() || answer.isBlank()) return
 
-        _savedQuestions.update { saved ->
-            if (saved.any { it.question == question && it.answer == answer }) saved
-            else listOf(SavedQuestion(question, answer)) + saved
+        if (question.isBlank() || answer.isBlank()) return
+
+        viewModelScope.launch {
+            myLIbraryRepository.saveAnswer(question, answer)
         }
 
     }
