@@ -53,8 +53,11 @@ fun MajibuNavGraph(
                 composable(MajibuRoute.Library.route) { backStackEntry ->
 
                    LibraryScreen(
-                        savedQuestions = viewModel.savedQuestions.collectAsStateWithLifecycle().value,
-                    )
+                        savedQuestions = viewModel.savedAnswers.collectAsStateWithLifecycle().value,
+                       onDeleteAnswer = viewModel::deleteAnswer
+
+
+                   )
 
                 }
                 composable(MajibuRoute.Settings.route) {

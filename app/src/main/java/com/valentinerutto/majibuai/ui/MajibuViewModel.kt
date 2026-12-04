@@ -12,6 +12,7 @@ import com.valentinerutto.majibuai.data.ai.models.ChatRole
 import com.valentinerutto.majibuai.data.ai.models.OnDeviceAvailability
 import com.valentinerutto.majibuai.data.ai.models.toAiError
 import com.valentinerutto.majibuai.data.local.MyLIbraryRepository
+import com.valentinerutto.majibuai.data.local.SavedAnswerEntity
 import com.valentinerutto.majibuai.util.NetworkMonitor
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -42,8 +43,9 @@ data class SavedQuestion(
     val savedAt: Long = System.currentTimeMillis()
 )
 
+
 class MajibuViewModel(
-    private val repository: AiRepository,private val myLIbraryRepository: MyLIbraryRepository,
+    private val repository: AiRepository,private val myLibraryRepository: MyLIbraryRepository,
     networkMonitor: NetworkMonitor
 ) : ViewModel() {
 
@@ -79,7 +81,13 @@ class MajibuViewModel(
         }
     }
 
-
+    val savedAnswers: StateFlow<List<SavedAnswerEntity>> =
+        myLibraryRepository.getAllSavedAnswers()
+            .stateIn(
+                scope = viewModelScope,
+                started = SharingStarted.WhileSubscribed(5_000),
+                initialValue = emptyList()
+            )
 
     fun saveCurrentAnswer() {
         val conversation = _uiState.value.conversation
@@ -105,14 +113,14 @@ class MajibuViewModel(
         if (question.isBlank() || answer.isBlank()) return
 
         viewModelScope.launch {
-            myLIbraryRepository.saveAnswer(question, answer)
+            myLibraryRepository.saveAnswer(question, answer)
         }
 
     }
 
     fun deleteAnswer(id: String) {
         viewModelScope.launch {
-            myLIbraryRepository.deleteAnswer(id)
+            myLibraryRepository.deleteAnswer(id)
         }
     }
     fun onQuestionChange(value: String) {

@@ -55,11 +55,13 @@ import com.valentinerutto.majibuai.ui.theme.TextMuted
 import com.valentinerutto.majibuai.ui.theme.TextPrimary
 import com.valentinerutto.majibuai.ui.theme.TextSecondary
 import com.valentinerutto.majibuai.R
+import com.valentinerutto.majibuai.data.local.SavedAnswerEntity
 import com.valentinerutto.majibuai.ui.SavedQuestion as SavedQuestionData
 
 @Composable
 fun LibraryScreen(
-    savedQuestions: List<SavedQuestionData> = emptyList(),
+    savedQuestions: List<SavedAnswerEntity> = emptyList(),
+    onDeleteAnswer: (String) -> Unit ,
     modifier: Modifier = Modifier,
 ) {
 
@@ -179,7 +181,8 @@ fun LibraryScreen(
 }
 
 @Composable
-private fun SavedQuestionCard(question: SavedQuestionData) {
+private fun SavedQuestionCard(question: SavedAnswerEntity)
+{
     var expanded by remember(question.question, question.answer) { mutableStateOf(false) }
 
     Card(
@@ -217,7 +220,7 @@ private fun SavedQuestionCard(question: SavedQuestionData) {
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
-                    text = "Saved ${java.text.DateFormat.getDateInstance().format(java.util.Date(question.savedAt))}",
+                    text = "Saved ${java.text.DateFormat.getDateInstance().format(java.util.Date(question.createdAt))}",
                     style = MaterialTheme.typography.bodySmall,
                     color = TextSecondary,
                     modifier = Modifier.padding(top = 4.dp),
