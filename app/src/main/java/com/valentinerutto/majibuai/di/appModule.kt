@@ -39,6 +39,8 @@ val appModule = module {
     single { AiRepository(get(),get(),get(),get()) }
 single{ MyLIbraryRepository(get()) }
 
+    single { get<MajibuaiDatabase>().savedAnswerDao() }
+
 
     viewModel { MajibuViewModel(get(), get()) }
 
