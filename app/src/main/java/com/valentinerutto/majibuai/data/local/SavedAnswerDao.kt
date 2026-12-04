@@ -82,4 +82,16 @@ interface SavedAnswerDao {
     // Get total number of saved answers
     @Query("SELECT COUNT(*) FROM saved_answers")
     fun getSavedAnswersCount(): Flow<Int>
+
+    @Query("""
+    SELECT EXISTS(
+        SELECT 1 FROM saved_answers
+        WHERE question = :question
+        AND answer = :answer
+    )
+""")
+    suspend fun answerExists(
+        question: String,
+        answer: String
+    ): Boolean
 }
