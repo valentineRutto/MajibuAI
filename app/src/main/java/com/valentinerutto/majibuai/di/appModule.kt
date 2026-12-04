@@ -9,6 +9,7 @@ import com.valentinerutto.majibuai.data.ai.ondevice.OnDeviceModelManager
 import com.valentinerutto.majibuai.data.ai.openrouter.OpenRouterApi
 import com.valentinerutto.majibuai.data.ai.openrouter.OpenRouterEngine
 import com.valentinerutto.majibuai.data.local.MajibuaiDatabase
+import com.valentinerutto.majibuai.data.local.MyLIbraryRepository
 import com.valentinerutto.majibuai.network.RetrofitClient
 import com.valentinerutto.majibuai.ui.MajibuViewModel
 import com.valentinerutto.majibuai.util.NetworkMonitor
@@ -36,7 +37,7 @@ val appModule = module {
     }
     single { NetworkMonitor(androidContext()) }
     single { AiRepository(get(),get(),get(),get()) }
-
+single{ MyLIbraryRepository(get()) }
 
 
     viewModel { MajibuViewModel(get(), get()) }
