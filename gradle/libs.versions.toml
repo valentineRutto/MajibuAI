@@ -19,6 +19,7 @@ okhttp = "5.5.1"
 kotlinxSerialization = "1.11.0"
 streammarkdown = "1.0.0"
 room = "2.8.3"
+ksp = "2.3.15"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -60,4 +61,4 @@ room-compiler = { module = "androidx.room:room-compiler", version.ref = "room" }
 android-application = { id = "com.android.application", version.ref = "agp" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 google-services = { id = "com.google.gms.google-services", version.ref = "googleServices" }
-
+ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }

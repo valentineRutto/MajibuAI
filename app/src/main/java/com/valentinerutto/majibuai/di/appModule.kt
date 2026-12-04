@@ -1,6 +1,5 @@
 package com.valentinerutto.majibuai.di
 
-import com.valentinerutto.majibuai.BuildConfig
 import com.valentinerutto.majibuai.data.ai.AiRepository
 import com.valentinerutto.majibuai.data.ai.firebase.FirebaseGeminiAIEngine
 import com.valentinerutto.majibuai.data.ai.firebase.FirebaseGeminiEngine
@@ -17,10 +16,8 @@ import kotlinx.serialization.json.Json
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.dsl.viewModel
 import org.koin.core.scope.Scope
-import org.koin.core.scope.get
 import org.koin.dsl.module
 import retrofit2.Retrofit
-import kotlin.coroutines.EmptyCoroutineContext.get
 
 val appModule = module {
     single<FirebaseGeminiAIEngine> { FirebaseGeminiEngine() }
@@ -36,10 +33,20 @@ val appModule = module {
         LiteRTLmEngine(modelManager = get())
     }
     single { NetworkMonitor(androidContext()) }
-    single { AiRepository(get(),get(),get(),get()) }
-    single{ MyLIbraryRepository(get()) }
 
-    single { get<MajibuaiDatabase>().savedAnswerDao() }
+
+    single { AiRepository(get(),get(),get(),get()) }
+    single {
+        MyLIbraryRepository(get())
+    }
+    single<MajibuaiDatabase> {
+        MajibuaiDatabase.getDatabase(
+            context = androidContext()
+        )
+    }
+    single {
+        get<MajibuaiDatabase>().savedAnswerDao()
+    }
 
 
     viewModel { MajibuViewModel(get(), get(),get()) }
@@ -62,8 +69,10 @@ val appModule = module {
         )
     }
 
-    fun Scope.database() = get<MajibuaiDatabase>()
 
-    single { MajibuaiDatabase.getDatabase(context = androidContext()) }
+
+
+
+
 }
 

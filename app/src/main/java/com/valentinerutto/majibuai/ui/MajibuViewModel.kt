@@ -110,6 +110,11 @@ class MajibuViewModel(
 
     }
 
+    fun deleteAnswer(id: String) {
+        viewModelScope.launch {
+            myLIbraryRepository.deleteAnswer(id)
+        }
+    }
     fun onQuestionChange(value: String) {
         _uiState.update {
             it.copy(question = value)
