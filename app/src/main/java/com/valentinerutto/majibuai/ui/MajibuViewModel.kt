@@ -43,6 +43,23 @@ data class SavedQuestion(
     val savedAt: Long = System.currentTimeMillis()
 )
 
+data class Flashcard(val front: String, val back: String)
+
+data class FlashcardsUiState(
+    val cards: List<Flashcard> = emptyList(),
+)
+
+class FlashcardGenerator {
+    fun fromSavedQuestion(savedQuestion: SavedAnswerEntity): Flashcard =
+        Flashcard(
+            front = savedQuestion.question,
+            back = savedQuestion.answer,
+        )
+
+    fun fromSavedQuestions(questions: List<SavedAnswerEntity>): List<Flashcard> =
+        questions.map(::fromSavedQuestion)
+}
+
 
 class MajibuViewModel(
     private val repository: AiRepository,private val myLibraryRepository: MyLIbraryRepository,
@@ -55,6 +72,9 @@ class MajibuViewModel(
     private val _savedQuestions = MutableStateFlow<List<SavedQuestion>>(emptyList())
     val savedQuestions = _savedQuestions.asStateFlow()
     private var streamingJob: Job? = null
+
+    private val _flashcardsState = MutableStateFlow(FlashcardsUiState())
+    val flashcardsState = _flashcardsState.asStateFlow()
 
     val onDeviceModelState = repository.onDeviceModelState
 
@@ -123,6 +143,17 @@ class MajibuViewModel(
             myLibraryRepository.deleteAnswer(id)
         }
     }
+
+    fun generateFlashcards(savedAnswer: SavedAnswerEntity) {
+        _flashcardsState.value = FlashcardsUiState(
+            cards = FlashcardGenerator().fromSavedQuestion(savedAnswer).let(::listOf),
+        )
+    }
+
+    fun dismissFlashcards() {
+        _flashcardsState.value = FlashcardsUiState()
+    }
+
     fun onQuestionChange(value: String) {
         _uiState.update {
             it.copy(question = value)

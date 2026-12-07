@@ -54,7 +54,10 @@ fun MajibuNavGraph(
 
                    LibraryScreen(
                         savedQuestions = viewModel.savedAnswers.collectAsStateWithLifecycle().value,
-                       onDeleteAnswer = viewModel::deleteAnswer
+                       onDeleteAnswer = viewModel::deleteAnswer,
+                       onGenerateFlashcards = viewModel::generateFlashcards,
+                       flashcardsState = viewModel.flashcardsState.collectAsStateWithLifecycle().value,
+                       onDismissFlashcards = viewModel::dismissFlashcards,
 
 
                    )

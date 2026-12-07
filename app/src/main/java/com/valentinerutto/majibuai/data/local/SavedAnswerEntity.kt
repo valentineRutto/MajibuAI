@@ -7,15 +7,11 @@ import androidx.room.PrimaryKey
 data class SavedAnswerEntity(
     @PrimaryKey
     val id: String,
-
     val title: String? = null,
     val question: String,
     val answer: String,
-
     val category: String? = null,
     val conversationId: String? = null,
-
     val isFavorite: Boolean = false,
-
     val createdAt: Long = System.currentTimeMillis()
 )

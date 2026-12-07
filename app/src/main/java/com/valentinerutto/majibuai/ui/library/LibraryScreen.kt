@@ -24,6 +24,8 @@ import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Button
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -57,11 +59,15 @@ import com.valentinerutto.majibuai.ui.theme.TextSecondary
 import com.valentinerutto.majibuai.R
 import com.valentinerutto.majibuai.data.local.SavedAnswerEntity
 import com.valentinerutto.majibuai.ui.SavedQuestion as SavedQuestionData
+import com.valentinerutto.majibuai.ui.FlashcardsUiState
 
 @Composable
 fun LibraryScreen(
     savedQuestions: List<SavedAnswerEntity> = emptyList(),
     onDeleteAnswer: (String) -> Unit ,
+    onGenerateFlashcards: (SavedAnswerEntity) -> Unit = {},
+    flashcardsState: FlashcardsUiState = FlashcardsUiState(),
+    onDismissFlashcards: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
 
@@ -162,7 +168,10 @@ fun LibraryScreen(
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 items(filteredQuestions) { question ->
-                    SavedQuestionCard(question = question)
+                    SavedQuestionCard(
+                        question = question,
+                        onGenerateFlashcards = { onGenerateFlashcards(question) },
+                    )
                 }
                 if (filteredQuestions.isEmpty()) {
                     item {
@@ -178,10 +187,20 @@ fun LibraryScreen(
                 item { Spacer(Modifier.height(8.dp)) }
             }
     }
+
+    if (flashcardsState.cards.isNotEmpty()) {
+        FlashcardsDialog(
+            state = flashcardsState,
+            onDismiss = onDismissFlashcards,
+        )
+    }
 }
 
 @Composable
-private fun SavedQuestionCard(question: SavedAnswerEntity)
+private fun SavedQuestionCard(
+    question: SavedAnswerEntity,
+    onGenerateFlashcards: () -> Unit,
+)
 {
     var expanded by remember(question.question, question.answer) { mutableStateOf(false) }
 
@@ -252,7 +271,69 @@ private fun SavedQuestionCard(question: SavedAnswerEntity)
                     style = MaterialTheme.typography.bodyMedium,
                     color = TextPrimary,
                 )
+                Button(
+                    onClick = onGenerateFlashcards,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text("Generate flashcards")
+                }
             }
         }
     }
+}
+
+@Composable
+private fun FlashcardsDialog(
+    state: FlashcardsUiState,
+    onDismiss: () -> Unit,
+) {
+    var cardIndex by remember(state.cards) { mutableStateOf(0) }
+    var showAnswer by remember(state.cards) { mutableStateOf(false) }
+    val card = state.cards.getOrNull(cardIndex)
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Flashcards") },
+        text = {
+            when {
+                card != null -> Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                    Text("Card ${cardIndex + 1} of ${state.cards.size}", color = TextSecondary)
+                    Card(
+                        onClick = { showAnswer = !showAnswer },
+                        colors = CardDefaults.cardColors(containerColor = SurfaceSoft),
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Column(
+                            modifier = Modifier.fillMaxWidth().padding(20.dp),
+                            verticalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
+                            Text(if (showAnswer) "Answer" else "Question", color = MintDark,
+                                style = MaterialTheme.typography.labelLarge)
+                            Text(if (showAnswer) card.back else card.front,
+                                color = TextPrimary, style = MaterialTheme.typography.bodyLarge)
+                            Text("Tap card to ${if (showAnswer) "see question" else "reveal answer"}",
+                                color = TextMuted, style = MaterialTheme.typography.bodySmall)
+                        }
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        androidx.compose.material3.TextButton(
+                            onClick = { cardIndex--; showAnswer = false },
+                            enabled = cardIndex > 0,
+                        ) { Text("Previous") }
+                        androidx.compose.material3.TextButton(
+                            onClick = { cardIndex++; showAnswer = false },
+                            enabled = cardIndex < state.cards.lastIndex,
+                        ) { Text("Next") }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            androidx.compose.material3.TextButton(onClick = onDismiss) { Text("Done") }
+        },
+    )
 }
