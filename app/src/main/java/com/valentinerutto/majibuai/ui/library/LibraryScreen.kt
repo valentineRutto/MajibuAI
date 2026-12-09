@@ -47,6 +47,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.valentinerutto.majibuai.ui.theme.AppBackground
 import com.valentinerutto.majibuai.ui.theme.BorderLight
 import com.valentinerutto.majibuai.ui.theme.MajibuShapes
@@ -60,6 +61,9 @@ import com.valentinerutto.majibuai.R
 import com.valentinerutto.majibuai.data.local.SavedAnswerEntity
 import com.valentinerutto.majibuai.ui.SavedQuestion as SavedQuestionData
 import com.valentinerutto.majibuai.ui.FlashcardsUiState
+import com.valentinerutto.streammarkdowncompose.StreamingMarkdown
+import com.valentinerutto.streammarkdowncompose.markdownStyle
+import kotlinx.coroutines.flow.flowOf
 
 @Composable
 fun LibraryScreen(
@@ -260,17 +264,27 @@ private fun SavedQuestionCard(
                     .padding(horizontal = 16.dp, vertical = 14.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
+
+
                 Text(
                     text = "Answer",
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.SemiBold,
                     color = MintDark,
                 )
-                Text(
+
+
+//                Text(
+//                    text = question.answer,
+//                    style = MaterialTheme.typography.bodyMedium,
+//                    color = TextPrimary,
+//                )
+
+                StreamingMarkdown(
                     text = question.answer,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = TextPrimary,
                 )
+
+
                 Button(
                     onClick = onGenerateFlashcards,
                     modifier = Modifier.fillMaxWidth(),
