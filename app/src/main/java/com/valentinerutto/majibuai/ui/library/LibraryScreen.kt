@@ -274,11 +274,7 @@ private fun SavedQuestionCard(
                 )
 
 
-//                Text(
-//                    text = question.answer,
-//                    style = MaterialTheme.typography.bodyMedium,
-//                    color = TextPrimary,
-//                )
+//
 
                 StreamingMarkdown(
                     text = question.answer,
@@ -323,8 +319,18 @@ private fun FlashcardsDialog(
                         ) {
                             Text(if (showAnswer) "Answer" else "Question", color = MintDark,
                                 style = MaterialTheme.typography.labelLarge)
-                            Text(if (showAnswer) card.back else card.front,
-                                color = TextPrimary, style = MaterialTheme.typography.bodyLarge)
+
+                            StreamingMarkdown(
+                                text = if (showAnswer) card.back else card.front,
+                                style = markdownStyle().copy(
+                                    body = markdownStyle().body.copy(
+                                        color = TextPrimary,
+                                        fontSize = 18.sp,
+                                        lineHeight = 21.sp,
+                                    )
+                                )
+                            )
+
                             Text("Tap card to ${if (showAnswer) "see question" else "reveal answer"}",
                                 color = TextMuted, style = MaterialTheme.typography.bodySmall)
                         }
