@@ -65,6 +65,11 @@ import com.valentinerutto.streammarkdowncompose.StreamingMarkdown
 import com.valentinerutto.streammarkdowncompose.markdownStyle
 import kotlinx.coroutines.flow.flowOf
 
+private enum class LibrarySection {
+    Flashcards,
+    SavedAnswers,
+}
+
 @Composable
 fun LibraryScreen(
     savedQuestions: List<SavedAnswerEntity> = emptyList(),
@@ -78,6 +83,7 @@ fun LibraryScreen(
 
     var query by remember { mutableStateOf("") }
     var selectedTopic by remember { mutableStateOf("All") }
+    var selectedSection by remember { mutableStateOf(LibrarySection.SavedAnswers) }
     val topics = listOf("All", "Android", "Kotlin", "AI", "Compose")
     val filteredQuestions = savedQuestions.filter { question ->
 
@@ -167,28 +173,111 @@ fun LibraryScreen(
                 }
             }
 
-            LazyColumn(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 12.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                items(filteredQuestions) { question ->
-                    SavedQuestionCard(
-                        question = question,
-                        onGenerateFlashcards = { onGenerateFlashcards(question) },
-                    )
-                }
-                if (filteredQuestions.isEmpty()) {
-                    item {
-                        Text(
-                            text = "No saved questions found",
-                            color = TextSecondary,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(top = 32.dp),
-                        )
+                LibraryCountCard(
+                    title = "Flashcards",
+                    count = savedQuestions.size,
+                    selected = selectedSection == LibrarySection.Flashcards,
+                    onClick = { selectedSection = LibrarySection.Flashcards },
+                    modifier = Modifier.weight(1f),
+                )
+                LibraryCountCard(
+                    title = "Saved answers",
+                    count = savedQuestions.size,
+                    selected = selectedSection == LibrarySection.SavedAnswers,
+                    onClick = { selectedSection = LibrarySection.SavedAnswers },
+                    modifier = Modifier.weight(1f),
+                )
+            }
+
+            when (selectedSection) {
+                LibrarySection.SavedAnswers -> {
+                    LazyColumn(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        items(filteredQuestions) { question ->
+                            SavedQuestionCard(
+                                question = question,
+                                onGenerateFlashcards = { onGenerateFlashcards(question) },
+                            )
+                        }
+                        if (filteredQuestions.isEmpty()) {
+                            item {
+                                Text(
+                                    text = "No saved questions found",
+                                    color = TextSecondary,
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(top = 32.dp),
+                                )
+                            }
+                        }
+                        item { Spacer(Modifier.height(8.dp)) }
                     }
                 }
-                item { Spacer(Modifier.height(8.dp)) }
+                LibrarySection.Flashcards -> {
+                    LazyColumn(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        items(filteredQuestions) { question ->
+                            Card(
+                                onClick = { onGenerateFlashcards(question) },
+                                modifier = Modifier.fillMaxWidth(),
+                                shape = RoundedCornerShape(14.dp),
+                                colors = CardDefaults.cardColors(containerColor = Color.White),
+                                elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+                            ) {
+                                Column(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 14.dp, vertical = 13.dp),
+                                ) {
+                                    Text(
+                                        text = "Flashcard",
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = MintDark,
+                                    )
+                                    Text(
+                                        text = question.question,
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        fontWeight = FontWeight.Medium,
+                                        color = TextPrimary,
+                                        maxLines = 2,
+                                        overflow = TextOverflow.Ellipsis,
+                                        modifier = Modifier.padding(top = 4.dp),
+                                    )
+                                    Button(
+                                        onClick = { onGenerateFlashcards(question) },
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(top = 10.dp),
+                                    ) {
+                                        Text("Generate flashcards")
+                                    }
+                                }
+                            }
+                        }
+                        if (filteredQuestions.isEmpty()) {
+                            item {
+                                Text(
+                                    text = "No flashcards available",
+                                    color = TextSecondary,
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(top = 32.dp),
+                                )
+                            }
+                        }
+                        item { Spacer(Modifier.height(8.dp)) }
+                    }
+                }
             }
     }
 
@@ -356,4 +445,42 @@ private fun FlashcardsDialog(
             androidx.compose.material3.TextButton(onClick = onDismiss) { Text("Done") }
         },
     )
+}
+
+@Composable
+private fun LibraryCountCard(
+    title: String,
+    count: Int,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Card(
+        onClick = onClick,
+        modifier = modifier,
+        shape = RoundedCornerShape(14.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = if (selected) MintPrimary else Color.White,
+        ),
+        elevation = CardDefaults.cardElevation(defaultElevation = if (selected) 2.dp else 1.dp),
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 14.dp, vertical = 12.dp),
+        ) {
+            Text(
+                text = count.toString(),
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.Bold,
+                color = if (selected) Color.White else TextPrimary,
+            )
+            Text(
+                text = title,
+                style = MaterialTheme.typography.bodySmall,
+                color = if (selected) Color.White.copy(alpha = 0.9f) else TextSecondary,
+                modifier = Modifier.padding(top = 2.dp),
+            )
+        }
+    }
 }
