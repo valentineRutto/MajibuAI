@@ -82,9 +82,9 @@ fun LibraryScreen(
 
 
     var query by remember { mutableStateOf("") }
-    var selectedTopic by remember { mutableStateOf("All") }
+    // var selectedTopic by remember { mutableStateOf("All") }
     var selectedSection by remember { mutableStateOf(LibrarySection.SavedAnswers) }
-    val topics = listOf("All", "Android", "Kotlin", "AI", "Compose")
+    // val topics = listOf("All", "Android", "Kotlin", "AI", "Compose")
     val filteredQuestions = savedQuestions.filter { question ->
 
 
@@ -92,10 +92,11 @@ fun LibraryScreen(
             question.question.contains(query.trim(), ignoreCase = true) ||
             question.answer.contains(query.trim(), ignoreCase = true)
 
-        val matchesTopic = selectedTopic == "All" ||
-            question.question.contains(selectedTopic, ignoreCase = true) ||
-            question.answer.contains(selectedTopic, ignoreCase = true)
-        matchesQuery && matchesTopic
+        // val matchesTopic = selectedTopic == "All" ||
+        //     question.question.contains(selectedTopic, ignoreCase = true) ||
+        //     question.answer.contains(selectedTopic, ignoreCase = true)
+        // matchesQuery && matchesTopic
+        matchesQuery
     }
 
     Column(
@@ -148,6 +149,7 @@ fun LibraryScreen(
                 ),
             )
 
+            /*
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -172,6 +174,7 @@ fun LibraryScreen(
                     )
                 }
             }
+            */
 
             Row(
                 modifier = Modifier
