@@ -21,6 +21,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -29,6 +30,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -207,6 +209,7 @@ fun LibraryScreen(
                         items(filteredQuestions) { question ->
                             SavedQuestionCard(
                                 question = question,
+                                onDelete = { onDeleteAnswer(question.id) },
                                 onGenerateFlashcards = { onGenerateFlashcards(question) },
                             )
                         }
@@ -295,6 +298,7 @@ fun LibraryScreen(
 @Composable
 private fun SavedQuestionCard(
     question: SavedAnswerEntity,
+    onDelete: () -> Unit,
     onGenerateFlashcards: () -> Unit,
 )
 {
@@ -341,11 +345,20 @@ private fun SavedQuestionCard(
                     modifier = Modifier.padding(top = 4.dp),
                 )
             }
-            Icon(
-                imageVector = if (expanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
-                contentDescription = if (expanded) "Hide answer" else "Show answer",
-                tint = MintDark,
-            )
+            IconButton(onClick = { expanded = !expanded }) {
+                Icon(
+                    imageVector = if (expanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
+                    contentDescription = if (expanded) "Hide answer" else "Show answer",
+                    tint = MintDark,
+                )
+            }
+            IconButton(onClick = onDelete) {
+                Icon(
+                    imageVector = Icons.Filled.DeleteOutline,
+                    contentDescription = "Delete saved answer",
+                    tint = MaterialTheme.colorScheme.error,
+                )
+            }
         }
 
         if (expanded) {
