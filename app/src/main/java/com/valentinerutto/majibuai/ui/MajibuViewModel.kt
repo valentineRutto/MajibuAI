@@ -144,6 +144,12 @@ class MajibuViewModel(
         }
     }
 
+    fun toggleFavorite(id: String) {
+        viewModelScope.launch {
+            myLibraryRepository.toggleFavorite(id)
+        }
+    }
+
     fun generateFlashcards(savedAnswer: SavedAnswerEntity) {
         _flashcardsState.value = FlashcardsUiState(
             cards = FlashcardGenerator().fromSavedQuestion(savedAnswer).let(::listOf),

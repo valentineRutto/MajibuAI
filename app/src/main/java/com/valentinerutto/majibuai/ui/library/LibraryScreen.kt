@@ -76,6 +76,7 @@ private enum class LibrarySection {
 fun LibraryScreen(
     savedQuestions: List<SavedAnswerEntity> = emptyList(),
     onDeleteAnswer: (String) -> Unit ,
+    onToggleFavorite: (String) -> Unit ,
     onGenerateFlashcards: (SavedAnswerEntity) -> Unit = {},
     flashcardsState: FlashcardsUiState = FlashcardsUiState(),
     onDismissFlashcards: () -> Unit = {},
@@ -136,7 +137,8 @@ fun LibraryScreen(
             OutlinedTextField(
                 value = query,
                 onValueChange = { query = it },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 14.dp)
+                ,
                 singleLine = true,
                 placeholder = { Text("Search saved questions...", color = TextMuted) },
                 leadingIcon = {

@@ -41,10 +41,12 @@ class MyLIbraryRepository(
         return dao.getFavoriteAnswers()
     }
 
+    suspend fun toggleFavorite(id: String) {
+        dao.toggleFavorite(id)
+    }
 
-
-    suspend fun toggleFavorite(id: String) {}
     suspend fun updateAnswer(answer: SavedAnswerEntity) {}
+
     suspend fun deleteAllAnswers() {}
     suspend fun deleteAnswer(id: String) {
         dao.deleteAnswer(id)
