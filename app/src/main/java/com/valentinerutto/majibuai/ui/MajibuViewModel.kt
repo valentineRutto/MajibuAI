@@ -126,14 +126,14 @@ class MajibuViewModel(
         saveAnswer(question, answer)
     }
 
-    fun saveAnswer(question: String, answer: String) {
+    fun saveAnswer(question: String, answer: String, category: String? = null) {
 
         if (question.isBlank() || answer.isBlank()) return
 
         if (question.isBlank() || answer.isBlank()) return
 
         viewModelScope.launch {
-            myLibraryRepository.saveAnswer(question, answer)
+            myLibraryRepository.saveAnswer(question, answer, category)
         }
 
     }

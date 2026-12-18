@@ -42,6 +42,7 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -294,9 +295,9 @@ fun AskScreen(
                                 isSaved = savedQuestions.any {
                                     it.question == question && it.answer == message.content
                                 },
-                                onSave = {
+                                onSave = { category ->
                                     if (question.isNotBlank()) {
-                                        viewModel.saveAnswer(question, message.content)
+                                        viewModel.saveAnswer(question, message.content, category)
                                         onSaveAnswer(message.content)
                                     }
                                 },
@@ -453,9 +454,12 @@ private fun AssistantMessage(
     answer: String,
     showSaveAction: Boolean,
     isSaved: Boolean,
-    onSave: () -> Unit,
+    onSave: (String) -> Unit,
     provider: AiProvider? = null,
 ) {
+    var showSaveDialog by remember(answer) { mutableStateOf(false) }
+    var category by remember(answer) { mutableStateOf("") }
+
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.Top,
@@ -502,7 +506,7 @@ private fun AssistantMessage(
             if (showSaveAction) {
                 Spacer(Modifier.height(12.dp))
                 AssistChip(
-                    onClick = onSave,
+                    onClick = { showSaveDialog = true },
                     label = { Text(if (isSaved) "Saved" else "Save for Later") },
                     leadingIcon = {
                         Icon(
@@ -517,9 +521,42 @@ private fun AssistantMessage(
                         leadingIconContentColor = LavenderAccent,
                     ),
                     border = null,
+                    enabled = !isSaved,
                 )
             }
         }
+    }
+
+    if (showSaveDialog) {
+        AlertDialog(
+            onDismissRequest = { showSaveDialog = false },
+            title = { Text("Save for later") },
+            text = {
+                OutlinedTextField(
+                    value = category,
+                    onValueChange = { category = it },
+                    label = { Text("Category") },
+                    placeholder = { Text("e.g. Study, Work, Ideas") },
+                    singleLine = true,
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        onSave(category.trim())
+                        showSaveDialog = false
+                    },
+                    enabled = category.isNotBlank(),
+                ) {
+                    Text("Save")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showSaveDialog = false }) {
+                    Text("Cancel")
+                }
+            },
+        )
     }
 }
 

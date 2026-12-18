@@ -19,8 +19,11 @@ class MyLIbraryRepository(
         TODO("Not yet implemented")
     }
 
-    suspend fun saveAnswer(  question: String,
-                             answer: String) {
+    suspend fun saveAnswer(
+        question: String,
+        answer: String,
+        category: String? = null,
+    ) {
         if (question.isBlank() || answer.isBlank()) return
 
         val alreadySaved = dao.answerExists(question, answer)
@@ -30,7 +33,8 @@ class MyLIbraryRepository(
         val answer = SavedAnswerEntity(
             id = UUID.randomUUID().toString(),
             question = question,
-            answer = answer
+            answer = answer,
+            category = category?.trim()?.takeIf { it.isNotEmpty() },
         )
 
         dao.saveAnswer(answer)
